@@ -268,6 +268,62 @@ export function SiteInteractions() {
       );
     }
 
+    const loginModal =
+      document.querySelector<HTMLElement>('#login-modal');
+    const loginForm =
+      document.querySelector<HTMLFormElement>('#login-form');
+    if (loginModal && loginForm) {
+      const setLoginModalOpen = (isOpen: boolean) => {
+        loginModal.classList.toggle('hidden', !isOpen);
+        loginModal.classList.toggle('flex', isOpen);
+        loginModal.setAttribute('aria-hidden', String(!isOpen));
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      };
+
+      const closeLoginModal = () => setLoginModalOpen(false);
+
+      document.querySelectorAll('[data-login-modal]').forEach((button) => {
+        button.addEventListener(
+          'click',
+          () => setLoginModalOpen(true),
+          { signal }
+        );
+      });
+      document
+        .querySelectorAll('[data-close-login-modal]')
+        .forEach((button) => {
+          button.addEventListener('click', closeLoginModal, { signal });
+        });
+      loginModal.addEventListener(
+        'click',
+        (event) => {
+          if (event.target === loginModal) closeLoginModal();
+        },
+        { signal }
+      );
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape') closeLoginModal();
+        },
+        { signal }
+      );
+      loginForm.addEventListener(
+        'submit',
+        (event) => event.preventDefault(),
+        { signal }
+      );
+      document
+        .querySelectorAll('[data-create-account]')
+        .forEach((link) => {
+          link.addEventListener(
+            'click',
+            (event) => event.preventDefault(),
+            { signal }
+          );
+        });
+    }
+
     return () => {
       controller.abort();
       revealObserver?.disconnect();

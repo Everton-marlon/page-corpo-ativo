@@ -7,6 +7,7 @@ export default function Header() {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            data-login-modal
             className="hidden lg:inline-flex items-center gap-2 -translate-x-[13px] xl:translate-x-[calc(-13.25px_-_(100vw_-_1281px)_*_0.2323)] bg-gradient-to-r from-brand-orange to-brand-orangeLight hover:from-brand-orangeLight hover:to-brand-orange text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full shadow-orange-glow hover:-translate-y-0.5 transition-all duration-300"
           >
             Gestão
@@ -47,13 +48,13 @@ export default function Header() {
           <a href="#contato" className="hover:text-brand-orangeLight transition-colors">Contato</a>
           <button
             type="button"
-            data-booking-modal="Natação Infantil"
+            data-enrollment-modal
             className="hidden xl:inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orangeLight hover:from-brand-orangeLight hover:to-brand-orange text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full shadow-orange-glow hover:-translate-y-0.5 transition-all duration-300"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            Agende uma Aula
+            Matrícula
           </button>
         </nav>
 
@@ -61,6 +62,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <button
             type="button"
+            data-login-modal
             className="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orangeLight hover:from-brand-orangeLight hover:to-brand-orange text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full shadow-orange-glow hover:-translate-y-0.5 transition-all duration-300"
           >
             Portal do Aluno
