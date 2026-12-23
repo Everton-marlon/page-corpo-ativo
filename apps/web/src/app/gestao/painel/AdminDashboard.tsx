@@ -10,6 +10,7 @@ import type {
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { requestJson } from '@/lib/api';
+import EnrollmentModal from '@/components/sections/EnrollmentModal';
 
 type Section =
   | 'overview'
@@ -146,6 +147,10 @@ export function AdminDashboard() {
   const [classFormOpen, setClassFormOpen] = useState(false);
   const [classForm, setClassForm] = useState(emptyClassForm);
   const [editingClassId, setEditingClassId] = useState<number | null>(null);
+  const [includeStudentClassId, setIncludeStudentClassId] = useState<number | null>(
+    null
+  );
+  const [includeStudentKey, setIncludeStudentKey] = useState('');
   const [filters, setFilters] = useState({ modality: '', classId: '', teacher: '' });
 
   async function loadBase() {
@@ -606,8 +611,22 @@ export function AdminDashboard() {
 
           {section === 'enrollments' && (
             <div>
-              <h1 className="font-display text-3xl font-bold">Alunos & Matrículas</h1>
-              <p className="mt-1 text-slate-500">Solicitações recebidas pelo formulário institucional.</p>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h1 className="font-display text-3xl font-bold">Alunos & Matrículas</h1>
+                  <p className="mt-1 text-slate-500">Solicitações recebidas pelo formulário institucional.</p>
+                </div>
+                <button
+                  type="button"
+                  data-enrollment-modal
+                  className="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-orangeLight hover:from-brand-orangeLight hover:to-brand-orange text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full shadow-orange-glow hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  MATRÍCULA
+                </button>
+              </div>
               <div className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm">
                 <table className="w-full min-w-[900px] text-left text-sm">
                   <thead className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
@@ -646,6 +665,7 @@ export function AdminDashboard() {
                 </table>
                 {!enrollments.length && <div className="p-5"><EmptyState message="Nenhuma matrícula recebida." /></div>}
               </div>
+              <EnrollmentModal />
             </div>
           )}
 
@@ -678,7 +698,57 @@ export function AdminDashboard() {
                     <p className="mt-1 text-sm font-bold">{item.teacher}</p>
                     <p className="mt-1 text-sm text-slate-500">{item.weekdays} · {item.startTime}–{item.endTime}</p>
                     <p className="mt-4 text-sm font-bold">{item.enrolled}/{item.capacity} alunos · {item.capacity - item.enrolled} vagas</p>
-                    <button type="button" onClick={() => editClass(item)} className="mt-4 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold">Editar</button>
+                    <div className="mt-4 flex gap-2">
+                      <button type="button" onClick={() => editClass(item)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold">Editar</button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIncludeStudentClassId(item.id);
+                          setIncludeStudentKey('');
+                        }}
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                      >
+                        Incluir aluno
+                      </button>
+                    </div>
+                    {includeStudentClassId === item.id && (
+                      <div className="mt-3 flex gap-2">
+                        <select
+                          value={includeStudentKey}
+                          onChange={(event) => setIncludeStudentKey(event.target.value)}
+                          className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                        >
+                          <option value="">Selecione um aluno</option>
+                          {enrollments
+                            .filter((enrollment) => enrollment.classId !== item.id)
+                            .map((enrollment) => (
+                              <option
+                                key={enrollment.idempotencyKey}
+                                value={enrollment.idempotencyKey}
+                              >
+                                {enrollment.studentName}
+                              </option>
+                            ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={!includeStudentKey}
+                          onClick={() => {
+                            void updateEnrollment(
+                              includeStudentKey,
+                              'Confirmada',
+                              item.id
+                            ).finally(() => {
+                              setIncludeStudentClassId(null);
+                              setIncludeStudentKey('');
+                            });
+                          }}
+                          className="rounded-xl bg-ocean-water px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
+                        >
+                          Confirmar
+                        </button>
+                      </div>
+                    )}
                   </article>
                 ))}
               </div>
