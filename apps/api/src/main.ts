@@ -10,7 +10,7 @@ async function bootstrap() {
   const port = Number(process.env.PORT ?? 3001);
   const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 
-  app.enableCors({ origin: corsOrigin });
+  app.enableCors({ origin: corsOrigin, credentials: true });
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({

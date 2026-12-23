@@ -22,3 +22,34 @@ export async function postJson(
 
   return body;
 }
+
+export async function requestJson<T>(
+  path: string,
+  init?: RequestInit
+): Promise<T> {
+  const response = await fetch(`/api/${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...init?.headers
+    }
+  });
+  const responseText = await response.text();
+  let body: (T & { message?: string }) | undefined;
+  try {
+    body = JSON.parse(responseText) as T & { message?: string };
+  } catch {
+    if (!response.ok) {
+      throw new Error(
+        'O servidor de autenticação está indisponível. Tente novamente.'
+      );
+    }
+    throw new Error('O servidor retornou uma resposta inválida.');
+  }
+
+  if (!response.ok) {
+    throw new Error(body.message ?? 'Não foi possível concluir a solicitação.');
+  }
+  return body;
+}

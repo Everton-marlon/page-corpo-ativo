@@ -68,3 +68,81 @@ export interface EnrollmentRequest {
   privacyAccepted: true;
   sensitiveDataConsent: boolean;
 }
+
+export type EnrollmentStatus =
+  | 'Pendente'
+  | 'Em análise'
+  | 'Confirmada'
+  | 'Cancelada';
+
+export interface AdminEnrollment {
+  idempotencyKey: string;
+  studentName: string;
+  age: number;
+  modality: EnrollmentModality;
+  guardianName: string | null;
+  requestedAt: string;
+  classId: number | null;
+  status: EnrollmentStatus;
+}
+
+export interface AdminClass {
+  id: number;
+  name: string;
+  modality: EnrollmentModality;
+  ageRange: string;
+  teacher: string;
+  weekdays: string;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  enrolled: number;
+  active: boolean;
+}
+
+export interface AdminLesson {
+  id: number;
+  title: string;
+  modality: EnrollmentModality;
+  classId: number | null;
+  teacher: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  observations: string;
+  status: 'Agendada' | 'Cancelada';
+}
+
+export interface AdminOverview {
+  students: {
+    total: number;
+    active: number | null;
+    inactive: number | null;
+    newMonth: number;
+    swimming: number;
+    hydro: number;
+  };
+  financial: {
+    revenue: number | null;
+    expenses: number | null;
+    balance: number | null;
+    received: number | null;
+    pending: number | null;
+    overdue: number | null;
+    delinquencyRate: number | null;
+  };
+  operations: {
+    activeClasses: number;
+    lessonsToday: number;
+    activeTeachers: number | null;
+    availableSeats: number;
+    occupancyRate: number | null;
+  };
+  charts: {
+    monthlyEnrollments: Array<{ month: string; count: number }>;
+    modalityDistribution: { swimming: number; hydro: number };
+    paymentStatus: null;
+    classOccupancy: Array<{ name: string; enrolled: number; capacity: number }>;
+  };
+}

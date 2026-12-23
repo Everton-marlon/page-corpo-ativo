@@ -61,6 +61,25 @@ export class EnrollmentRepository {
       .get(idempotencyKey) as StoredEnrollment | undefined;
   }
 
+  list(): Array<{
+    id: number;
+    idempotencyKey: string;
+    createdAt: string;
+    payload: unknown;
+  }> {
+    const rows = this.database
+      .prepare(
+        'SELECT id, idempotency_key, encrypted_payload, created_at FROM enrollments ORDER BY created_at DESC'
+      )
+      .all() as StoredEnrollment[];
+    return rows.map((row) => ({
+      id: row.id,
+      idempotencyKey: row.idempotency_key,
+      createdAt: row.created_at,
+      payload: this.decrypt(row.encrypted_payload)
+    }));
+  }
+
   private getEncryptionKey(dataDirectory: string): Buffer {
     if (process.env.ENCRYPTION_KEY) {
       return scryptSync(process.env.ENCRYPTION_KEY, 'espaco-corpo-ativo', 32);

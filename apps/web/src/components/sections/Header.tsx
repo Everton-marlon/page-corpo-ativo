@@ -5,13 +5,12 @@ export default function Header() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between h-20">
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            data-login-modal
+          <a
+            href="/gestao"
             className="hidden lg:inline-flex items-center gap-2 -translate-x-[13px] xl:translate-x-[calc(-13.25px_-_(100vw_-_1281px)_*_0.2323)] bg-gradient-to-r from-brand-orange to-brand-orangeLight hover:from-brand-orangeLight hover:to-brand-orange text-white font-display font-semibold text-sm px-5 py-2.5 rounded-full shadow-orange-glow hover:-translate-y-0.5 transition-all duration-300"
           >
             Gestão
-          </button>
+          </a>
 
           <a href="#inicio" className="flex items-center gap-3 group focus:outline-none" aria-label="Espaço Corpo Ativo - Início">
             <div className="bg-white rounded-2xl px-3 py-1.5 shadow-md group-hover:scale-105 transition-transform duration-300 flex items-center gap-2.5">
