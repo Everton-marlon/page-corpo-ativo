@@ -44,6 +44,16 @@ const emptyClassForm = {
   active: true
 };
 
+const weekdays = [
+  'Segunda-feira',
+  'Terça-feira',
+  'Quarta-feira',
+  'Quinta-feira',
+  'Sexta-feira',
+  'Sábado',
+  'Domingo'
+];
+
 const emptyLessonForm = {
   title: '',
   modality: 'Natação',
@@ -147,10 +157,14 @@ export function AdminDashboard() {
   const [classFormOpen, setClassFormOpen] = useState(false);
   const [classForm, setClassForm] = useState(emptyClassForm);
   const [editingClassId, setEditingClassId] = useState<number | null>(null);
+  const [weekdaysConfirmed, setWeekdaysConfirmed] = useState(false);
   const [includeStudentClassId, setIncludeStudentClassId] = useState<number | null>(
     null
   );
   const [includeStudentKey, setIncludeStudentKey] = useState('');
+  const [studentAction, setStudentAction] = useState<'include' | 'remove'>(
+    'include'
+  );
   const [filters, setFilters] = useState({ modality: '', classId: '', teacher: '' });
 
   async function loadBase() {
@@ -286,6 +300,7 @@ export function AdminDashboard() {
       setClassFormOpen(false);
       setEditingClassId(null);
       setClassForm(emptyClassForm);
+      setWeekdaysConfirmed(false);
       await loadBase();
     } catch (submitError) {
       setError(
@@ -309,6 +324,7 @@ export function AdminDashboard() {
       capacity: item.capacity,
       active: item.active
     });
+    setWeekdaysConfirmed(false);
     setClassFormOpen(true);
   }
 
@@ -673,7 +689,7 @@ export function AdminDashboard() {
             <div>
               <div className="flex items-center justify-between">
                 <div><h1 className="font-display text-3xl font-bold">Turmas</h1><p className="mt-1 text-slate-500">Organização das turmas de natação e hidroginástica.</p></div>
-                <button type="button" onClick={() => { setEditingClassId(null); setClassForm(emptyClassForm); setClassFormOpen(true); }} className="rounded-full bg-brand-orange px-5 py-3 font-bold text-white">Nova turma</button>
+                <button type="button" onClick={() => { setEditingClassId(null); setClassForm(emptyClassForm); setWeekdaysConfirmed(false); setClassFormOpen(true); }} className="rounded-full bg-brand-orange px-5 py-3 font-bold text-white">Nova turma</button>
               </div>
               {classFormOpen && (
                 <form onSubmit={submitClass} className="mt-6 grid gap-4 rounded-2xl bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -681,13 +697,50 @@ export function AdminDashboard() {
                   <select value={classForm.modality} onChange={(event) => setClassForm({ ...classForm, modality: event.target.value })} className="rounded-xl border border-slate-200 px-3 py-2"><option>Natação</option><option>Hidroginástica</option></select>
                   <input required placeholder="Faixa etária" value={classForm.ageRange} onChange={(event) => setClassForm({ ...classForm, ageRange: event.target.value })} className="rounded-xl border border-slate-200 px-3 py-2" />
                   <input required placeholder="Professor" value={classForm.teacher} onChange={(event) => setClassForm({ ...classForm, teacher: event.target.value })} className="rounded-xl border border-slate-200 px-3 py-2" />
-                  <input required placeholder="Dias da semana" value={classForm.weekdays} onChange={(event) => setClassForm({ ...classForm, weekdays: event.target.value })} className="rounded-xl border border-slate-200 px-3 py-2" />
+                  <div className="grid gap-1">
+                    <label htmlFor="class-weekdays" className="text-xs font-bold text-slate-500">
+                      Dias da semana
+                    </label>
+                    <select
+                      id="class-weekdays"
+                      required
+                      multiple
+                      size={1}
+                      value={classForm.weekdays ? classForm.weekdays.split(', ') : []}
+                      onChange={(event) => {
+                        const selected = Array.from(
+                          event.currentTarget.selectedOptions,
+                          (option) => option.value
+                        );
+                        setClassForm({
+                          ...classForm,
+                          weekdays: selected.slice(0, 2).join(', ')
+                        });
+                        setWeekdaysConfirmed(false);
+                      }}
+                      className="rounded-xl border border-slate-200 px-3 py-2"
+                    >
+                      {weekdays.map((weekday) => (
+                        <option key={weekday} value={weekday}>{weekday}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {classForm.weekdays && (
+                    <button
+                      type="button"
+                      disabled={weekdaysConfirmed}
+                      onClick={() => setWeekdaysConfirmed(true)}
+                      className="rounded-xl border border-slate-200 px-3 py-2 font-bold"
+                    >
+                      {weekdaysConfirmed ? 'Confirmado' : 'Confirmar'}
+                    </button>
+                  )}
                   <input required type="time" value={classForm.startTime} onChange={(event) => setClassForm({ ...classForm, startTime: event.target.value })} className="rounded-xl border border-slate-200 px-3 py-2" />
                   <input required type="time" value={classForm.endTime} onChange={(event) => setClassForm({ ...classForm, endTime: event.target.value })} className="rounded-xl border border-slate-200 px-3 py-2" />
                   <input required type="number" min="1" value={classForm.capacity} onChange={(event) => setClassForm({ ...classForm, capacity: Number(event.target.value) })} className="rounded-xl border border-slate-200 px-3 py-2" />
                   <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={classForm.active} onChange={(event) => setClassForm({ ...classForm, active: event.target.checked })} /> Turma ativa</label>
                   <button type="submit" className="rounded-xl bg-ocean-water px-4 py-2 font-bold text-white">Salvar</button>
-                  <button type="button" onClick={() => setClassFormOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 font-bold">Cancelar</button>
+                  <button type="button" onClick={() => { setClassFormOpen(false); setWeekdaysConfirmed(false); }} className="rounded-xl border border-slate-200 px-4 py-2 font-bold">Cancelar</button>
                 </form>
               )}
               <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -705,10 +758,22 @@ export function AdminDashboard() {
                         onClick={() => {
                           setIncludeStudentClassId(item.id);
                           setIncludeStudentKey('');
+                          setStudentAction('include');
                         }}
                         className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
                       >
                         Incluir aluno
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIncludeStudentClassId(item.id);
+                          setIncludeStudentKey('');
+                          setStudentAction('remove');
+                        }}
+                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                      >
+                        Excluir aluno
                       </button>
                     </div>
                     {includeStudentClassId === item.id && (
@@ -720,7 +785,11 @@ export function AdminDashboard() {
                         >
                           <option value="">Selecione um aluno</option>
                           {enrollments
-                            .filter((enrollment) => enrollment.classId !== item.id)
+                            .filter((enrollment) =>
+                              studentAction === 'include'
+                                ? enrollment.classId !== item.id
+                                : enrollment.classId === item.id
+                            )
                             .map((enrollment) => (
                               <option
                                 key={enrollment.idempotencyKey}
@@ -736,8 +805,10 @@ export function AdminDashboard() {
                           onClick={() => {
                             void updateEnrollment(
                               includeStudentKey,
-                              'Confirmada',
-                              item.id
+                              studentAction === 'include'
+                                ? 'Confirmada'
+                                : 'Pendente',
+                              studentAction === 'include' ? item.id : null
                             ).finally(() => {
                               setIncludeStudentClassId(null);
                               setIncludeStudentKey('');

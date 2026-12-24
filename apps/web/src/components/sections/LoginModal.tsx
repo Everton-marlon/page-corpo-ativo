@@ -76,7 +76,17 @@ export default function LoginModal() {
           >
             Entrar
           </button>
+
+          <p
+            id="login-error"
+            role="alert"
+            className="hidden text-sm font-bold text-red-600"
+          />
         </form>
+
+        <p className="mt-4 rounded-xl bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-600">
+          Teste: usuário <strong>aluno</strong> e senha <strong>123456</strong>
+        </p>
 
         <a
           href="#criar-conta"

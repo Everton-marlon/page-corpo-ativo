@@ -5,6 +5,7 @@ import type {
   ContactRequest,
   Modality
 } from '@espaco/contracts';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { postJson } from '@/lib/api';
 
@@ -52,6 +53,8 @@ function createBubbles() {
 }
 
 export function SiteInteractions() {
+  const router = useRouter();
+
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -310,7 +313,24 @@ export function SiteInteractions() {
       );
       loginForm.addEventListener(
         'submit',
-        (event) => event.preventDefault(),
+        (event) => {
+          event.preventDefault();
+          const formData = new FormData(loginForm);
+          const user = String(formData.get('user') ?? '').trim();
+          const password = String(formData.get('password') ?? '');
+          const loginError =
+            loginForm.querySelector<HTMLElement>('#login-error');
+
+          if (user === 'aluno' && password === '123456') {
+            router.push('/portal-do-aluno');
+            return;
+          }
+
+          if (loginError) {
+            loginError.textContent = 'Usuário ou senha incorretos.';
+            loginError.classList.remove('hidden');
+          }
+        },
         { signal }
       );
       document
@@ -329,7 +349,7 @@ export function SiteInteractions() {
       revealObserver?.disconnect();
       document.body.style.overflow = '';
     };
-  }, []);
+  }, [router]);
 
   return null;
 }
